@@ -40,6 +40,8 @@ jobs:
 
       - name: Build SPARK Encapsulated Library
         working-directory: crates/aegis-policy-spark
+        env:
+          AEGIS_STANDALONE: ${{ runner.os == 'macOS' && 'standard' || 'encapsulated' }}
         run: alr -n build
 
       - name: Build Release CLI & Universal C-ABI Library

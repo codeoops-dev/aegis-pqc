@@ -33,15 +33,26 @@ jobs:
       - uses: alire-project/setup-alire@v4
         with:
           toolchain: gnat_native gprbuild
-      - name: Build SPARK Encapsulated Shared Library
+      - name: Build SPARK Shared Library
         working-directory: crates/aegis-policy-spark
+        env:
+          AEGIS_STANDALONE: ${{ runner.os == 'macOS' && 'standard' || 'encapsulated' }}
         run: alr -n build
+      - name: Add SPARK Library to Windows PATH
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: echo "${{ github.workspace }}\crates\aegis-policy-spark\lib" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Configure macOS Dynamic Library Path
+        if: runner.os == 'macOS'
+        run: |
+          GNAT_LIB_DIR=$(dirname "$(find "$HOME/.local/share/alire" "$HOME/Library/Caches/alire" -name 'libgnat*.dylib' 2>/dev/null | head -n 1)")
+          echo "DYLD_LIBRARY_PATH=${{ github.workspace }}/crates/aegis-policy-spark/lib:${{ github.workspace }}/target/release:${GNAT_LIB_DIR}" >> "$GITHUB_ENV"
       - name: Verify #![no_std] Crates
         run: |
           cargo check -p aegis-crypto --no-default-features
           cargo check -p aegis-chain --no-default-features
           cargo check -p aegis-sync --no-default-features
-      - name: Run Full Release Test Suite (NIST KATs, Chaos Drill, 25k Fuzz)
+      - name: Run Full Release Test Suite (NIST KATs, Red-Team, 25k Fuzz)
         env:
           LD_LIBRARY_PATH: ${{ github.workspace }}/crates/aegis-policy-spark/lib
           DYLD_LIBRARY_PATH: ${{ github.workspace }}/crates/aegis-policy-spark/lib

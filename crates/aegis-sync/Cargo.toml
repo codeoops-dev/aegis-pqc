@@ -13,7 +13,6 @@ std = []
 [dependencies]
 aegis-policy-sys = { path = "../aegis-policy-sys" }
 aegis-chain = { path = "../aegis-chain", default-features = false }
-aegis-crypto = { path = "../aegis-crypto", default-features = false }
 
 sha3 = { version = "0.10", default-features = false }
 hkdf = { version = "0.12", default-features = false }
@@ -23,5 +22,6 @@ zeroize = { version = "1.8", default-features = false }
 fips205 = { version = "0.4", default-features = false, features = ["slh_dsa_shake_256f"] }
 
 [dev-dependencies]
+aegis-crypto = { path = "../aegis-crypto", default-features = false }
 rand = "0.8"
 fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-87"] }

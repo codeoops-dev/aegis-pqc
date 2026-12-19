@@ -13,4 +13,4 @@ project-files = ["aegis_policy.gpr"]
 "*".ada_version = "Ada2022"
 
 [[depends-on]]
-gnatprove = "^16.2.0"
+gnatprove = "*"
