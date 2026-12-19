@@ -1,0 +1,18 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Ada / SPARK / Alire build artifacts
+crates/aegis-policy-spark/obj/
+crates/aegis-policy-spark/ali/
+crates/aegis-policy-spark/lib/
+crates/aegis-policy-spark/alire/
+crates/aegis-policy-spark/config/
+
+# Internal planning docs (excluded from public repo)
+ROADMAP.md
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

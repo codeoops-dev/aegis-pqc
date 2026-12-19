@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AEGIS-PQC Icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="shieldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="shieldFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0B1120" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="coreGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded dark obsidian tile -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)" stroke="#1E293B" stroke-width="4"/>
+
+  <!-- Subtle quantum lattice grid -->
+  <g stroke="#38BDF8" stroke-opacity="0.14" stroke-width="2">
+    <line x1="128" y1="128" x2="384" y2="384"/>
+    <line x1="384" y1="128" x2="128" y2="384"/>
+    <circle cx="256" cy="256" r="168" fill="none" stroke-dasharray="8 10"/>
+  </g>
+
+  <!-- Outer Aegis Shield -->
+  <path d="M256 76 L396 132 V252 C396 346 334 410 256 440 C178 410 116 346 116 252 V132 Z"
+        fill="url(#shieldFill)" stroke="url(#shieldStroke)" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Inner hexagonal lattice ring (3 orthogonal families) -->
+  <polygon points="256,142 332,186 332,274 256,318 180,274 180,186"
+           fill="none" stroke="url(#coreGlow)" stroke-width="5" stroke-opacity="0.85"/>
+
+  <!-- Three orthogonal family nodes -->
+  <circle cx="256" cy="142" r="10" fill="#38BDF8"/>
+  <circle cx="332" cy="274" r="10" fill="#A855F7"/>
+  <circle cx="180" cy="274" r="10" fill="#F59E0B"/>
+
+  <!-- Central formal-verification lock core -->
+  <path d="M232 224 V206 C232 192 243 182 256 182 C269 182 280 192 280 206 V224"
+        fill="none" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round"/>
+  <rect x="218" y="222" width="76" height="62" rx="14" fill="#F8FAFC"/>
+  <circle cx="256" cy="249" r="9" fill="#0F172A"/>
+  <rect x="252" y="253" width="8" height="17" rx="4" fill="#0F172A"/>
+</svg>

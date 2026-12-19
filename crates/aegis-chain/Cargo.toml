@@ -1,0 +1,24 @@
+[package]
+name = "aegis-chain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Self-detecting cryptographic canary registry, Commit-Reveal Proof-of-Break, SLH-DSA governance, and Merkle state proofs for AEGIS-PQC"
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]
+aegis-policy-sys = { path = "../aegis-policy-sys" }
+
+sha3 = { version = "0.10", default-features = false }
+ed25519-dalek = { version = "2", default-features = false }
+x25519-dalek = { version = "2", default-features = false, features = ["static_secrets"] }
+fips203 = { version = "0.4", default-features = false, features = ["ml-kem-768", "ml-kem-1024"] }
+fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
+fips205 = { version = "0.4", default-features = false, features = ["slh_dsa_shake_256f"] }
+
+[dev-dependencies]
+rand = "0.8"

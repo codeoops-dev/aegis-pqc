@@ -1,0 +1,16 @@
+[package]
+name = "aegis-policy-sys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "FFI bindings to the formally verified Ada/SPARK AEGIS-PQC policy core (ABI v4, SipHash-2-4 RAM seal)"
+build = "build.rs"
+
+[features]
+default = ["std"]
+std = ["dep:getrandom"]
+
+[dependencies]
+getrandom = { version = "0.2", optional = true }
+zeroize = { version = "1.8", default-features = false }

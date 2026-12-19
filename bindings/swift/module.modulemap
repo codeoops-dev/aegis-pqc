@@ -1,0 +1,5 @@
+module CAegisPqc [system] {
+    header "../c/aegis_pqc.h"
+    link "aegis_pqc"
+    export *
+}

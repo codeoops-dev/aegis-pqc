@@ -1,0 +1,49 @@
+name: AEGIS-PQC Formal Proof & Multi-Platform CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  spark-formal-proof:
+    name: Ada/SPARK Build & GNATprove (--level=2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: alire-project/setup-alire@v4
+        with:
+          toolchain: gnat_native,gprbuild
+      - name: Build SPARK Policy Core & Run GNATprove
+        working-directory: crates/aegis-policy-spark
+        run: |
+          alr -n build
+          alr -n exec -- gnatprove -P aegis_policy.gpr --level=2 --warnings=error --report=all
+
+  rust-and-bindings:
+    name: Rust Workspace + C99 + Python (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: alire-project/setup-alire@v4
+        with:
+          toolchain: gnat_native,gprbuild
+      - name: Build SPARK Encapsulated Shared Library
+        working-directory: crates/aegis-policy-spark
+        run: alr -n build
+      - name: Verify #![no_std] Crates
+        run: |
+          cargo check -p aegis-crypto --no-default-features
+          cargo check -p aegis-chain --no-default-features
+          cargo check -p aegis-sync --no-default-features
+      - name: Run Full Release Test Suite (NIST KATs, Chaos Drill, 25k Fuzz)
+        run: cargo test --workspace --release
+      - name: Build Universal C-ABI Shared Library (aegis-ffi)
+        run: cargo build --release -p aegis-ffi
+      - name: Run Live Python 3 FFI End-to-End Test
+        run: python3 bindings/python/aegis_pqc.py || python bindings/python/aegis_pqc.py

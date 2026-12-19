@@ -1,0 +1,95 @@
+name: Release Multi-OS Binaries & Checksums
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build Release (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x86_64
+            cli_bin: aegis-cli
+            ffi_lib: libaegis_pqc.so
+            spark_lib: libaegis_policy.so
+          - os: macos-latest
+            target: macos-arm64
+            cli_bin: aegis-cli
+            ffi_lib: libaegis_pqc.dylib
+            spark_lib: libaegis_policy.dylib
+          - os: windows-latest
+            target: windows-x86_64
+            cli_bin: aegis-cli.exe
+            ffi_lib: aegis_pqc.dll
+            spark_lib: libaegis_policy.dll
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: alire-project/setup-alire@v4
+        with:
+          toolchain: gnat_native,gprbuild
+
+      - name: Build SPARK Encapsulated Library
+        working-directory: crates/aegis-policy-spark
+        run: alr -n build
+
+      - name: Build Release CLI & Universal C-ABI Library
+        run: cargo build --release -p aegis-cli -p aegis-ffi
+
+      - name: Package Release Archive (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p dist/aegis-pqc-${{ matrix.target }}/include
+          cp target/release/${{ matrix.cli_bin }} dist/aegis-pqc-${{ matrix.target }}/
+          cp target/release/${{ matrix.ffi_lib }} dist/aegis-pqc-${{ matrix.target }}/
+          cp crates/aegis-policy-spark/lib/${{ matrix.spark_lib }} dist/aegis-pqc-${{ matrix.target }}/
+          cp bindings/c/aegis_pqc.h dist/aegis-pqc-${{ matrix.target }}/include/
+          cp README.md THREAT_MODEL.md LICENSE-APACHE LICENSE-MIT dist/aegis-pqc-${{ matrix.target }}/
+          tar -czf aegis-pqc-${{ matrix.target }}.tar.gz -C dist aegis-pqc-${{ matrix.target }}
+
+      - name: Package Release Archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/aegis-pqc-${{ matrix.target }}/include | Out-Null
+          Copy-Item target/release/${{ matrix.cli_bin }} dist/aegis-pqc-${{ matrix.target }}/
+          Copy-Item target/release/${{ matrix.ffi_lib }} dist/aegis-pqc-${{ matrix.target }}/
+          Copy-Item crates/aegis-policy-spark/lib/${{ matrix.spark_lib }} dist/aegis-pqc-${{ matrix.target }}/
+          Copy-Item bindings/c/aegis_pqc.h dist/aegis-pqc-${{ matrix.target }}/include/
+          Copy-Item README.md, THREAT_MODEL.md, LICENSE-APACHE, LICENSE-MIT dist/aegis-pqc-${{ matrix.target }}/
+          Compress-Archive -Path dist/aegis-pqc-${{ matrix.target }} -DestinationPath aegis-pqc-${{ matrix.target }}.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: aegis-pqc-${{ matrix.target }}.*
+
+  publish-release:
+    needs: build-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd artifacts
+          sha256sum aegis-pqc-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/aegis-pqc-*
+            artifacts/SHA256SUMS.txt

@@ -1,0 +1,20 @@
+[package]
+name = "aegis-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Universal C-ABI shared library (cdylib) exposing AEGIS-PQC to C/C++, Python, Go, Java, JS/TS, .NET, and Swift"
+
+[lib]
+name = "aegis_pqc"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aegis-policy-sys = { path = "../aegis-policy-sys" }
+aegis-crypto = { path = "../aegis-crypto" }
+aegis-chain = { path = "../aegis-chain" }
+aegis-sync = { path = "../aegis-sync" }
+fips205 = { version = "0.4", default-features = false, features = ["slh_dsa_shake_256f"] }
+rand = "0.8"
+zeroize = { version = "1.8", default-features = false }

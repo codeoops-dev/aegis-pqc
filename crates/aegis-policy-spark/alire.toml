@@ -1,0 +1,16 @@
+name = "aegis_policy_spark"
+description = "Formally verified cryptographic policy state machine for AEGIS-PQC"
+version = "0.1.0"
+
+authors = ["AEGIS-PQC Team"]
+maintainers = ["AEGIS-PQC Team <aegis@example.com>"]
+maintainers-logins = ["aegis-pqc"]
+licenses = "Apache-2.0"
+
+project-files = ["aegis_policy.gpr"]
+
+[build-switches]
+"*".ada_version = "Ada2022"
+
+[[depends-on]]
+gnatprove = "^16.2.0"

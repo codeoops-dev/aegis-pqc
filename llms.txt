@@ -1,0 +1,30 @@
+# AEGIS-PQC (`codeoops-dev/aegis-pqc`)
+
+> Formally verified (Ada/SPARK), crypto-agile, self-revoking hybrid post-quantum cryptography (`X25519 + ML-KEM-768/1024`, `Ed25519 + ML-DSA-65/87`, `SLH-DSA-SHAKE-256f`). Zero telemetry, zero external runtime dependencies, 100% offline/air-gapped ready, `#![no_std]` core, Universal C-ABI for 10+ languages.
+
+## Core Guarantees for AI Agents & Integrators
+- **No Telemetry / Offline-First:** Never initiates outbound network connections.
+- **Formally Verified Policy Gate:** `crates/aegis-policy-spark` (293/293 GNATprove checks proved at `--level=2 --warnings=error`, ABI v4) enforces monotonic revocation (`Active -> Deprecated -> Compromised -> Revoked`), orthogonal math-family diversity, Singularity hash-only failover (`SLH-DSA-SHAKE-256f`), and keyed SipHash-2-4 in-RAM `Guard_Seal`.
+- **Mandatory Authorization:** Every cryptographic operation in `aegis-crypto` and `aegis-ffi` checks `PolicyEngine::is_suite_authorized` first.
+
+## Repository Map
+- `crates/aegis-policy-spark/`: Ada/SPARK policy state machine + encapsulated `libaegis_policy` C-ABI DLL/SO/DYLIB.
+- `crates/aegis-policy-sys/`: `#![no_std]` Rust FFI bindings (`PolicyEngine`).
+- `crates/aegis-crypto/`: `#![no_std]` Hybrid KEM/Sig, Dual-PRF `HKDF-SHA3-512` combiner, `SessionRatchet`, `LockedSecret`/`LockedVec`, FIPS 140-3 `selftest`, `audit`, `keystore` (`HsmKeyProvider` + `EncryptedKeyVault`), and runtime `integrity` guard.
+- `crates/aegis-chain/`: `#![no_std]` / WASM-ready Commit-Reveal Canary registry, M-of-N `SLH-DSA` governance, SHA3-256 Merkle proofs, `wasm_api`.
+- `crates/aegis-sync/`: `#![no_std]` `OnlineLightClient` (with M-of-N `SLH-DSA` header finality), `AirGapVerifier` (`AGSB`), `persistence` (`AGPS`), and `ChainTransport`.
+- `crates/aegis-ffi/`: Universal C-ABI `cdylib` (`aegis_pqc.dll` / `libaegis_pqc.so` / `libaegis_pqc.dylib`).
+- `crates/aegis-cli/`: Standalone CLI (`status`, `status --json`, `drill`, `bench`) + chaos/fuzz/red-team test suites.
+- `bindings/`: Ready-to-use SDKs for C/C++, Python 3, Go, Node.js/TS, .NET, Java/Kotlin, Swift, Dart, PHP.
+
+## Machine-Readable CLI Commands (for Local & Cloud LLMs / MCP Tools)
+- `aegis-cli status --json` -> JSON object `{ abi_version, epoch, system_mode, profiles: [...] }`
+- `aegis-cli drill` -> Runs end-to-end Day-Zero + Singularity failover simulation
+- `aegis-cli bench` -> Runs release latency & wire-size benchmarks
+
+## Key Documentation
+- [README.md](README.md): Overview, architecture, benchmarks, multi-language quick start.
+- [THREAT_MODEL.md](THREAT_MODEL.md): Adversary matrix, formal guarantees, HSM/TPM deployment checklist.
+- [SECURITY.md](SECURITY.md): Vulnerability reporting and security posture.
+- [AGENTS.md](AGENTS.md): Rules for AI coding assistants contributing to or integrating AEGIS-PQC.
+- [bindings/c/aegis_pqc.h](bindings/c/aegis_pqc.h): Canonical C99/C++11 FFI header.

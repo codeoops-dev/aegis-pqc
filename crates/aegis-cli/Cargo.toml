@@ -1,0 +1,21 @@
+[package]
+name = "aegis-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "AEGIS-PQC CLI for policy inspection, Day-Zero/Singularity break simulation, and PQC benchmarks"
+
+[dependencies]
+aegis-policy-sys = { path = "../aegis-policy-sys" }
+aegis-crypto = { path = "../aegis-crypto" }
+aegis-chain = { path = "../aegis-chain" }
+aegis-sync = { path = "../aegis-sync" }
+
+rand = "0.8"
+fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
+fips205 = { version = "0.4", default-features = false, features = ["slh_dsa_shake_256f"] }
+ed25519-dalek = { version = "2", default-features = false, features = ["rand_core"] }
+
+[dev-dependencies]
+aegis-ffi = { path = "../aegis-ffi" }

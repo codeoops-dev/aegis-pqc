@@ -1,0 +1,37 @@
+[package]
+name = "aegis-crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Formally policy-gated, #![no_std] hybrid post-quantum cryptographic engine for AEGIS-PQC"
+
+[features]
+default = ["std"]
+std = ["rand_core/getrandom"]
+
+[dependencies]
+aegis-policy-sys = { path = "../aegis-policy-sys" }
+
+# Classical ECC (X25519 + Ed25519)
+x25519-dalek = { version = "2", default-features = false, features = ["static_secrets", "zeroize"] }
+ed25519-dalek = { version = "2", default-features = false, features = ["rand_core", "zeroize"] }
+
+# NIST Post-Quantum Standards (FIPS 203 ML-KEM, FIPS 204 ML-DSA, FIPS 205 SLH-DSA)
+fips203 = { version = "0.4", default-features = false, features = ["ml-kem-768", "ml-kem-1024"] }
+fips204 = { version = "0.4", default-features = false, features = ["ml-dsa-65", "ml-dsa-87"] }
+fips205 = { version = "0.4", default-features = false, features = ["slh_dsa_shake_256f"] }
+
+# KDF, Hash, AEAD
+sha3 = { version = "0.10", default-features = false }
+hkdf = { version = "0.12", default-features = false }
+aes-gcm = { version = "0.10", default-features = false, features = ["aes", "alloc"] }
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+
+# Constant-time, Zeroize, CSPRNG traits
+subtle = { version = "2.6", default-features = false }
+zeroize = { version = "1.8", default-features = false, features = ["derive"] }
+rand_core = { version = "0.6", default-features = false }
+
+[dev-dependencies]
+rand = "0.8"
