@@ -43,13 +43,23 @@ jobs:
         env:
           AEGIS_STANDALONE: ${{ runner.os == 'macOS' && 'standard' || 'encapsulated' }}
         run: alr -n build
-      - name: Deduplicate LC_RPATH on macOS (Apple ld_prime)
+      - name: Fix macOS rpaths and bundle GNAT runtime dylibs
         if: runner.os == 'macOS'
         working-directory: crates/aegis-policy-spark
         run: |
+          set -euo pipefail
           for rp in $(otool -l lib/libaegis_policy.dylib | awk '/cmd LC_RPATH/{getline; getline; print $2}' | sort | uniq -d); do
             install_name_tool -delete_rpath "$rp" lib/libaegis_policy.dylib
           done
+          GNAT_DYLIB=$(find "$HOME/.local/share/alire/toolchains" "$HOME/Library/Caches/alire" -name 'libgnat-*.dylib' 2>/dev/null | head -n 1 || true)
+          if [ -z "$GNAT_DYLIB" ]; then
+            GNAT_DYLIB=$(find "$HOME/.local/share/alire" -name 'libgnat-*.dylib' 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -n "$GNAT_DYLIB" ]; then
+            GNAT_LIB_DIR=$(dirname "$GNAT_DYLIB")
+            cp -f "$GNAT_LIB_DIR"/libgnat*.dylib lib/ 2>/dev/null || true
+            cp -f "$GNAT_LIB_DIR"/libgnarl*.dylib lib/ 2>/dev/null || true
+          fi
 
       - name: Build Release CLI & Universal C-ABI Library
         run: cargo build --release -p aegis-cli -p aegis-ffi
@@ -61,6 +71,8 @@ jobs:
           cp target/release/${{ matrix.cli_bin }} dist/aegis-pqc-${{ matrix.target }}/
           cp target/release/${{ matrix.ffi_lib }} dist/aegis-pqc-${{ matrix.target }}/
           cp crates/aegis-policy-spark/lib/${{ matrix.spark_lib }} dist/aegis-pqc-${{ matrix.target }}/
+          cp crates/aegis-policy-spark/lib/libgnat*.dylib dist/aegis-pqc-${{ matrix.target }}/ 2>/dev/null || true
+          cp crates/aegis-policy-spark/lib/libgnarl*.dylib dist/aegis-pqc-${{ matrix.target }}/ 2>/dev/null || true
           cp bindings/c/aegis_pqc.h dist/aegis-pqc-${{ matrix.target }}/include/
           cp README.md THREAT_MODEL.md LICENSE-APACHE LICENSE-MIT dist/aegis-pqc-${{ matrix.target }}/
           tar -czf aegis-pqc-${{ matrix.target }}.tar.gz -C dist aegis-pqc-${{ matrix.target }}
