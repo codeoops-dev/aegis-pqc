@@ -38,6 +38,13 @@ jobs:
         env:
           AEGIS_STANDALONE: ${{ runner.os == 'macOS' && 'standard' || 'encapsulated' }}
         run: alr -n build
+      - name: Deduplicate LC_RPATH on macOS (Apple ld_prime)
+        if: runner.os == 'macOS'
+        working-directory: crates/aegis-policy-spark
+        run: |
+          for rp in $(otool -l lib/libaegis_policy.dylib | awk '/cmd LC_RPATH/{getline; getline; print $2}' | sort | uniq -d); do
+            install_name_tool -delete_rpath "$rp" lib/libaegis_policy.dylib
+          done
       - name: Add SPARK Library to Windows PATH
         if: runner.os == 'Windows'
         shell: pwsh
