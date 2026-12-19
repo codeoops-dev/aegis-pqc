@@ -36,7 +36,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: alire-project/setup-alire@v4
         with:
-          toolchain: gnat_native,gprbuild
+          toolchain: gnat_native gprbuild
 
       - name: Build SPARK Encapsulated Library
         working-directory: crates/aegis-policy-spark

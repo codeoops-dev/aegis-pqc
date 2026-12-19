@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: alire-project/setup-alire@v4
         with:
-          toolchain: gnat_native,gprbuild
+          toolchain: gnat_native gprbuild
       - name: Build SPARK Policy Core & Run GNATprove
         working-directory: crates/aegis-policy-spark
         run: |
@@ -32,7 +32,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: alire-project/setup-alire@v4
         with:
-          toolchain: gnat_native,gprbuild
+          toolchain: gnat_native gprbuild
       - name: Build SPARK Encapsulated Shared Library
         working-directory: crates/aegis-policy-spark
         run: alr -n build
@@ -42,8 +42,14 @@ jobs:
           cargo check -p aegis-chain --no-default-features
           cargo check -p aegis-sync --no-default-features
       - name: Run Full Release Test Suite (NIST KATs, Chaos Drill, 25k Fuzz)
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/crates/aegis-policy-spark/lib
+          DYLD_LIBRARY_PATH: ${{ github.workspace }}/crates/aegis-policy-spark/lib
         run: cargo test --workspace --release
       - name: Build Universal C-ABI Shared Library (aegis-ffi)
         run: cargo build --release -p aegis-ffi
       - name: Run Live Python 3 FFI End-to-End Test
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/crates/aegis-policy-spark/lib:${{ github.workspace }}/target/release
+          DYLD_LIBRARY_PATH: ${{ github.workspace }}/crates/aegis-policy-spark/lib:${{ github.workspace }}/target/release
         run: python3 bindings/python/aegis_pqc.py || python bindings/python/aegis_pqc.py
